@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization.Settings;
 
 public class MenuController : MonoBehaviour
 {
@@ -17,7 +18,8 @@ public class MenuController : MonoBehaviour
     ""time_warning"": 30,
     ""time_prep"": 300,
     ""time_free"": 500,
-    ""display_minutes"": true
+    ""display_minutes"": true,
+    ""language"": 0
   },
   ""title"": ""New Debate Title"",
   ""pro_side"": [
@@ -196,6 +198,12 @@ public class MenuController : MonoBehaviour
         Application.Quit();
     }
 
+    public void ToggleLanguage()
+    {
+        debateData.settings.language = (debateData.settings.language + 1) % LocalizationSettings.AvailableLocales.Locales.Count;
+        LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.Locales[debateData.settings.language];
+    }
+
     public void Toggle()
     {
         panel.SetActive(!panel.activeSelf);
@@ -263,20 +271,30 @@ public class MenuController : MonoBehaviour
             {
                 // Pro Speaker
                 simpleTimerController.totalTime = debateData.pro_side[currentSpeakerID - 1].time;
-                topic.text = $"Speaker {debateData.pro_side[currentSpeakerID - 1].name}'s Turn";
+                Debug.Log(debateData.settings.language);
+                if (debateData.settings.language == 0)
+                    topic.text = $"辩手 {debateData.pro_side[currentSpeakerID - 1].name} 发言";
+                else if (debateData.settings.language == 1)
+                    topic.text = $"Speaker {debateData.pro_side[currentSpeakerID - 1].name}'s Turn";
+                else
+                    topic.text = $"{debateData.pro_side[currentSpeakerID - 1].name}";
 
-                simpleTimerController.ResetTimer();
-                simpleTimerController.StartTimer();
             }
             else
             {
                 // Con Speaker
                 simpleTimerController.totalTime = debateData.con_side[currentSpeakerID * (-1) - 1].time;
-                topic.text = $"Speaker {debateData.con_side[currentSpeakerID * (-1) - 1].name}'s Turn";
+                if (debateData.settings.language == 0)
+                    topic.text = $"辩手 {debateData.con_side[currentSpeakerID * (-1) - 1].name} 发言";
+                else if (debateData.settings.language == 1)
+                    topic.text = $"Speaker {debateData.con_side[currentSpeakerID * (-1) - 1].name}'s Turn";
+                else
+                    topic.text = $"{debateData.con_side[currentSpeakerID * (-1) - 1].name}";
 
-                simpleTimerController.ResetTimer();
-                simpleTimerController.StartTimer();
             }
+
+            simpleTimerController.ResetTimer();
+            simpleTimerController.StartTimer();
 
             // let animator handle the rest
         }
@@ -293,9 +311,11 @@ public class MenuController : MonoBehaviour
         debateData = JsonUtility.FromJson<DebateData>(jsonString);
         Debug.Log(debateData);
 
+        // Apply settings
         topic.text = debateData.title;
         simpleTimerController.warningThreshold = debateData.settings.time_warning;
         simpleTimerController.displayMinutes = debateData.settings.display_minutes;
+        LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.Locales[debateData.settings.language];
 
         // Spawn pro side speakers
         int numberOfPro = debateData.pro_side.Length;

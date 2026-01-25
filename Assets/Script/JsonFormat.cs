@@ -22,6 +22,7 @@ public class Settings
     public int time_prep;
     public int time_free;
     public bool display_minutes;
+    public int language;
 }
 
 // Participant class for pro_side and con_side
